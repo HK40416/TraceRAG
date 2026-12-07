@@ -1,0 +1,29 @@
+TraceRAG 8.0 License Notice
+============================
+
+Copyright (c) 2026 Tan Ziliang
+Upstream portions copyright their respective authors.
+
+1. 上游代码
+   本仓库包含对 fufan_chat_api（https://github.com/fufankeji/fufan_chat_api）的二次开发成果，
+   该项目上游为 Langchain-Chatchat v0.2（https://github.com/chatchat-space/Langchain-Chatchat）。
+   上游代码的版权归其原作者所有，其使用、修改与再分发受上游项目自身许可约束。
+   本仓库未删除或修改任何上游版权声明；如本声明与上游许可冲突，以上游许可为准。
+
+2. 本项目新增部分
+   品牌资源（名称、Logo、界面文案）、容器化配置（Dockerfile、docker-compose.yml、
+   deploy/）、部署补丁（startup.py、utils_patch.py、db_base_patch.py、chat_debug.py、
+   configs/model_config.py）以及 README.md、部署说明.md、docs/ 等文档，
+   由 Tan Ziliang 创作，保留所有权利。
+
+3. 授权范围
+   允许：个人学习、课程作业、内部演示、非商业性研究。
+   需另行授权：任何商业用途、对外提供服务、公开再分发，或以本仓库代码为基础发布衍生项目。
+
+4. 免责
+   本软件按"现状"提供，不附带任何明示或暗示的担保。因使用本软件导致的数据丢失、
+   服务中断、云资源费用支出等后果，作者不承担责任。
+
+5. 第三方组件
+   运行所需的 Python 包、MySQL、Nginx、BGE 向量模型、nltk 语料等均为第三方组件，
+   各自遵循其原始许可，不在本声明的授权范围内。

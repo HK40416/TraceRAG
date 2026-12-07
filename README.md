@@ -19,7 +19,7 @@
 - **后端**：Python 3.10、FastAPI 0.111、Uvicorn、LangChain 0.2、SSE-Starlette
 - **前端**：Vue 3（构建产物随仓库分发）
 - **数据**：MySQL 8.0（用户 / 会话 / 消息 / 知识库元数据）、FAISS（向量检索）、BGE（向量化）
-- **部署**：Docker Compose 三容器（app / mysql / nginx）、Nginx 反向代理、Let's-free 离线依赖安装
+- **部署**：Docker Compose 三容器（app / mysql / nginx）、Nginx 反向代理、离线 wheel 依赖安装
 - **大模型**：DeepSeek API（`deepseek-flash`）
 
 ## 目录结构
@@ -42,6 +42,7 @@ TraceRAG_8.0/
 ├── utils_patch.py          # 挂载补丁：模型别名 → 上游真名
 ├── db_base_patch.py        # 挂载补丁：连接池自愈
 ├── chat_debug.py           # 挂载补丁：完整堆栈日志
+├── docs/                   # 安装、挂载补丁与运维速查
 ├── docker-compose.yml
 ├── Dockerfile
 └── 部署说明.md              # 线上实测配置、踩坑与运维手册
@@ -93,4 +94,4 @@ Nginx 对 `/` 关闭 `proxy_buffering`、清空 `Connection` 头、延长读写�
 
 ## 许可
 
-仅供个人学习与内部演示使用。商业使用请遵守对应开源协议。
+仅供个人学习与内部演示使用。商业使用请遵守对应开源协议。详见 [LICENSE](./LICENSE)。
