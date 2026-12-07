@@ -2,8 +2,6 @@
 
 面向多用户的智能对话与知识库问答系统，基于大模型 + RAG 构建，支持公网部署、流式输出与容器化运维。
 
-> 本项目是在 [fufan-chat-api](https://github.com/fufankeji/fufan_chat_api)（其上游为 [Langchain-Chatchat v0.2](https://github.com/chatchat-space/Langchain-Chatchat)）基础上二次开发并重新部署调优的版本，品牌、部署链路与运维补丁均为本项目改造。
-
 ## 功能
 
 | 模块 | 说明 | 状态 |
@@ -95,4 +93,4 @@ Nginx 对 `/` 关闭 `proxy_buffering`、清空 `Connection` 头、延长读写�
 
 ## 许可
 
-仅供个人学习与内部演示使用。上游项目版权归其原作者所有，商业使用请遵守对应开源协议。
+仅供个人学习与内部演示使用。商业使用请遵守对应开源协议。
