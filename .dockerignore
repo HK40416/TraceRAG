@@ -1,0 +1,15 @@
+.git
+.gitmodules
+.github
+logs
+tmp
+**/__pycache__
+**/*.pyc
+*.log
+一键启动.bat
+一键停止.bat
+启动服务.bat
+dist-backup
+docker
+deploy/tracerag-deploy.zip
+.env

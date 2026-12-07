@@ -1,0 +1,96 @@
+name: tracerag
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: tracerag-mysql
+    restart: always
+    mem_limit: 420m
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=96M
+      - --performance-schema=OFF
+      - --innodb-buffer-pool-instances=1
+      - --max-connections=50
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-fufan2026root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-fufanapi}
+      MYSQL_USER: ${MYSQL_USER:-tracerag}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-fufan2026}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - tracerag-net
+
+  app:
+    build: .
+    image: tracerag:8.0
+    container_name: tracerag-app
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: ${MYSQL_USER:-tracerag}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-fufan2026}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-fufanapi}
+      # 密钥只从 .env 读取，不写死默认值（避免泄露到仓库）
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?请在项目根目录的 .env 中设置 DEEPSEEK_API_KEY}
+      ALLOW_REGISTER: ${ALLOW_REGISTER:-true}
+      HF_ENDPOINT: https://hf-mirror.com
+      TZ: Asia/Shanghai
+      MALLOC_ARENA_MAX: "2"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      NLTK_DATA: /app/nltk_data
+    mem_limit: 2900m
+    memswap_limit: 4200m
+    volumes:
+      - ./deploy/nltk_data:/app/nltk_data:ro
+      - ./startup.py:/app/startup.py:ro
+      - ./chat_debug.py:/app/server/chat/chat.py:ro
+      - ./utils_patch.py:/app/server/utils.py:ro
+      - ./db_base_patch.py:/app/server/db/base.py:ro
+      - ./configs/model_config.py:/app/configs/model_config.py:ro
+      - app-logs:/app/logs
+      - app-kb:/app/knowledge_base
+      - app-data:/app/data
+    expose:
+      - "8000"
+    networks:
+      - tracerag-net
+
+  nginx:
+    image: nginx:alpine
+    container_name: tracerag-nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - tracerag-net
+
+networks:
+  tracerag-net:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  app-logs:
+  app-kb:
+  app-data:
