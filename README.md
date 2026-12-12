@@ -95,3 +95,33 @@ Nginx 对 `/` 关闭 `proxy_buffering`、清空 `Connection` 头、延长读写�
 ## 许可
 
 仅供个人学习与内部演示使用。商业使用请遵守对应开源协议。详见 [LICENSE](./LICENSE)。
+
+## 2026-12 更新
+
+以下为在既有代码上新增与修复的内容，原有段落未做改动：
+
+**1. 检索阈值改为环境变量可配**
+`configs/kb_config.py` 的 `SCORE_THRESHOLD` 改为 `float(os.getenv("SCORE_THRESHOLD", "1.0"))`。本地 large 模型保持默认 1.0；服务器 small 模型通过环境变量传 0.8（small 的相关文档距离实测 0.41–0.60，噪声在 0.9 以上）。
+
+**2. 空召回不再中断 SSE**
+`server/chat/knowledge_base_chat.py` 中 `memory` 在召回为空时未初始化，会抛 `UnboundLocalError` 导致流式回答中断。已在判空分支前补 `memory = None`。
+
+**3. 修复文档对象重复传参**
+`server/knowledge_base/kb_doc_api.py` 构造 `DocumentWithVSId` 时对 `id` 重复传参会抛 `TypeError`，改为先取 dict、`pop("id")` 后再构造。
+
+**4. 新增建库脚本**
+`scripts/build_kb_versions.py`：按不同 chunk_size 批量建立独立索引版本（如 `wiki_c250` / `wiki_c500`），绕开原生 `create_kb` / `add_doc` 的入库缺陷，直接调用底层 `do_add_doc` 并用 mysql 客户端补写 `knowledge_base` / `knowledge_file` 记录。
+
+```bash
+python scripts/build_kb_versions.py --sizes 250 500 --limit 1500
+```
+
+**5. 新增检索检查脚本**
+`scripts/check_retrieval.py`：对指定知识库跑一批问题，输出 Top-K 片段、距离与命中情况，用于校准阈值和排查召回问题。
+
+**6. 评测语料**
+`knowledge_base/wiki_c250/content/education.jsonl`：10861 条中文百科语料，作为 AI 评测平台的检索测试集；向量索引不入库（`.gitignore` 已排除 `knowledge_base/**/vector_store/`）。
+
+**7. 启动脚本编码**
+一键启动、一键停止、启动服务三个 bat 改为 UTF-8 BOM，避免 Windows 下中文输出乱码。
+
