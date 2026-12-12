@@ -24,12 +24,20 @@ async def add_message_to_db(session,
     # 获取会话ID
     conversation = await session.get(ConversationModel, conversation_id)
 
-    # 更新会话ID的名称
-    if conversation.name == "新对话":  # 如果会话存在且名称为'new_chat'，则更新名称为query
+    # 会话不存在时自动补建：外部调用（如自动化评测）不会先走"新建对话"接口，
+    # 原来这里直接 conversation.name 会抛 AttributeError，导致整条 SSE 流中断。
+    if conversation is None:
+        conversation = ConversationModel(
+            id=conversation_id,
+            name=query[:50] if query else "新对话",
+            chat_type=prompt_name,
+        )
+        session.add(conversation)
+        await session.commit()
+    elif conversation.name == "新对话":  # 如果会话存在且名称为'new_chat'，则更新名称为query
         conversation.name = query
-
-    # 确保这里的更改被提交
-    await session.commit()
+        # 确保这里的更改被提交
+        await session.commit()
 
     # 要判断是否存在会话的ID
     if not message_id:

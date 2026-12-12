@@ -52,6 +52,12 @@ async def knowledge_base_chat(query: str = Body(..., description="用户输入",
     if kb is None:
         return BaseResponse(code=404, msg=f"未找到知识库 {knowledge_base_name}")
 
+    # 外部调用（自动化评测、脚本）可能不传 conversation_id；
+    # 空值会写进 CHAR(36) 主键导致落库失败并中断 SSE 流，这里统一兜底。
+    if not conversation_id:
+        import uuid as _uuid
+        conversation_id = str(_uuid.uuid4())
+
     async def knowledge_base_chat_iterator(
             query: str,
             top_k: int,
@@ -102,6 +108,9 @@ async def knowledge_base_chat(query: str = Body(..., description="用户输入",
 
         context = "\n".join([doc.page_content for doc in docs])
 
+        # memory 必须先初始化为 None：知识库没召回文档时走 empty 模板分支，
+        # 若在分支内才赋值，后面的 LLMChain(memory=memory) 会 UnboundLocalError。
+        memory = None
         if len(docs) == 0:  # 如果没有找到相关文档，使用empty模板
             prompt_template = get_prompt_template(prompt_name, "empty")
         else:

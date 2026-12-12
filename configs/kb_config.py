@@ -18,7 +18,7 @@ DEFAULT_VS_TYPE = "faiss"
 # 知识库匹配向量数量
 VECTOR_SEARCH_TOP_K = 3
 
-SCORE_THRESHOLD = 1.0
+SCORE_THRESHOLD = float(os.getenv("SCORE_THRESHOLD", "1.0"))
 MAX_TOKENS = 2048
 # 缓存向量库数量（针对FAISS）
 CACHED_VS_NUM = 1
@@ -37,7 +37,7 @@ VECTOR_SEARCH_TOP_K = 3
 
 # 知识库匹配的距离阈值，一般取值范围在0-1之间，SCORE越小，距离越小从而相关度越高。
 # 但有用户报告遇到过匹配分值超过1的情况，为了兼容性默认设为1，在WEBUI中调整范围为0-2
-SCORE_THRESHOLD = 1.0
+SCORE_THRESHOLD = float(os.getenv("SCORE_THRESHOLD", "1.0"))
 
 # 是否开启中文标题加强，以及标题增强的相关配置
 # 通过增加标题判断，判断哪些文本为标题，并在metadata中进行标记；

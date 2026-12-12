@@ -38,7 +38,14 @@ async def search_docs(
     if kb is not None:
         if query:
             docs = await kb.search_docs(query)
-            data = [DocumentWithVSId(**x[0].dict(), score=x[1], id=x[0].metadata.get("id")) for x in docs]
+            # langchain 0.2 起 Document 自带 id 字段，dict() 会带上 id，
+            # 与显式传入的 id= 冲突（TypeError: got multiple values for keyword
+            # argument 'id'），因此先展开再覆盖。
+            for x in docs:
+                payload = x[0].dict()
+                payload["score"] = x[1]
+                payload["id"] = x[0].metadata.get("id")
+                data.append(DocumentWithVSId(**payload))
 
         elif file_name or metadata:
             data = kb.list_docs(file_name=file_name, metadata=metadata)

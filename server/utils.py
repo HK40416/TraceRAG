@@ -84,12 +84,16 @@ def get_ChatOpenAI(
     # 首先，你要判断当前加载的是哪个模型
     config = get_model_worker_config(model_name)
     ChatOpenAI._get_encoding_model = MinxChatOpenAI.get_encoding_model
+    # 统一走本地 OpenAI 兼容层（20002 的 worker）：真实上游地址与模型名
+    # （如 deepseek-api → deepseek-flash）由 worker 内部映射。
+    # 若这里用 config 里的 api_base_url 直连上游，模型名不会映射，
+    # 会得到 400 "The supported API model names are ... you passed deepseek-api"。
     model = ChatOpenAI(
         streaming=streaming,
         verbose=verbose,
         callbacks=callbacks,
-        openai_api_key=config.get("api_key", "EMPTY"),
-        openai_api_base=config.get("api_base_url", fschat_openai_api_address()),
+        openai_api_key=config.get("api_key") or "EMPTY",
+        openai_api_base=fschat_openai_api_address(),
         model_name=model_name,
         temperature=temperature,
         max_tokens=max_tokens,
@@ -289,6 +293,13 @@ def get_model_path(model_name: str, type: str = None) -> Optional[str]:
         for v in MODEL_PATH.values():
             paths.update(v)
     if model_name == "bge-large-zh-v1.5":
+        # 优先环境变量，其次配置里的路径，最后回落到原 Linux 默认值
+        override = os.getenv("BGE_MODEL_PATH")
+        if override:
+            return override
+        configured = paths.get(model_name)
+        if configured:
+            return configured
         return "/home/00_rag/model/AI-ModelScope/bge-large-zh-v1___5"
 
     if path_str := paths.get(model_name):  # 以 "chatglm-6b": "THUDM/chatglm-6b-new" 为例，以下都是支持的路径

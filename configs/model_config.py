@@ -39,10 +39,13 @@ MODEL_PATH = {
     },
 
     # 这里定义 本机服务器上存储的Embedding模型权重存储路径
+    # 支持用环境变量 BGE_MODEL_PATH / M3E_MODEL_PATH 覆盖（Windows 本地与 Linux 容器路径不同）
     "embed_model": {
-        "bge-large-zh-v1.5": "/home/00_rag/model/AI-ModelScope/bge-large-zh-v1___5",
+        "bge-large-zh-v1.5": os.getenv(
+            "BGE_MODEL_PATH",
+            "/home/00_rag/model/AI-ModelScope/bge-large-zh-v1___5"),
 
-        "m3e-base": "/home/00_rag/model/m3e-base",
+        "m3e-base": os.getenv("M3E_MODEL_PATH", "/home/00_rag/model/m3e-base"),
         # 可扩展其他的Embedding模型
     },
 

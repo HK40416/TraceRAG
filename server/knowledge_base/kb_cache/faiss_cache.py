@@ -149,6 +149,28 @@ class KBFaissPool(_FaissPool):
           返回：
           ThreadSafeFaiss: 线程安全的 FAISS 向量存储。
           """
+        # 并发首次加载同一个知识库时，两个请求会同时走到下面的 item.acquire()。
+        # item._lock 是 threading.RLock：后到者会在事件循环线程里同步阻塞等待，
+        # 而先到者的 await 永远等不到调度，整个 uvicorn 就此卡死（实测 8000 端口全部请求无响应）。
+        # 用 asyncio 锁把加载过程串行化：后到者在 await 上排队，事件循环保持可调度。
+        lock = getattr(self, "_load_lock", None)
+        if lock is None:
+            import asyncio
+            lock = asyncio.Lock()
+            self._load_lock = lock
+        async with lock:
+            return await self._load_vector_store_locked(
+                kb_name=kb_name, vector_name=vector_name, create=create,
+                embed_model=embed_model, embed_device=embed_device)
+
+    async def _load_vector_store_locked(
+            self,
+            kb_name: str,
+            vector_name: str = None,
+            create: bool = True,
+            embed_model: str = EMBEDDING_MODEL,
+            embed_device: str = embedding_device(),
+    ) -> ThreadSafeFaiss:
         self.atomic.acquire()
         vector_name = vector_name or embed_model
         cache = self.get((kb_name, vector_name)) # 用元组比拼接字符串好一些

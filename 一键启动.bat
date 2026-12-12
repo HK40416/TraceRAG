@@ -1,67 +1,61 @@
-@echo off
-title TraceRAG Ò»¼üÆô¶¯
+ï»¿@echo off
+chcp 65001 >nul
+title TraceRAG ä¸€é”®å¯åŠ¨
 cd /d "%~dp0"
-
 set "PYTHONPATH=%~dp0"
 set "NLTK_DATA=D:\fufan-run\nltk_data"
 set "TEMP=D:\fufan-run\temp"
 set "TMP=D:\fufan-run\temp"
 set "HF_ENDPOINT=https://hf-mirror.com"
+set "BGE_MODEL_PATH=D:\ai-models\bge-large-zh-v1.5"
+set "DEEPSEEK_API_KEY=REMOVED_OLD_KEY"
+set "ENABLE_OPENAI_API=1"
 set "MYSQLD=D:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe"
 set "MYINI=D:\fufan-run\my.ini"
 set "PYEXE=D:\pyenvs\fufan\python.exe"
-
 echo ==========================================
-echo    TraceRAG Ò»¼üÆô¶¯
+echo    TraceRAG ä¸€é”®å¯åŠ¨
 echo ==========================================
 echo.
-
 if not exist "%PYEXE%" (
-    echo [´íÎó] ÕÒ²»µ½ Python »·¾³£º%PYEXE%
+    echo [é”™è¯¯] æ‰¾ä¸åˆ° Python çŽ¯å¢ƒï¼š%PYEXE%
     pause
     exit /b 1
 )
-
 powershell -NoProfile -Command "try{$c=New-Object Net.Sockets.TcpClient;$c.Connect('127.0.0.1',3307);$c.Close();exit 0}catch{exit 1}"
 if errorlevel 1 (
-    echo [1/3] Æô¶¯Êý¾Ý¿â£¨¶Ë¿Ú 3307£©...
+    echo [1/3] æ­£åœ¨å¯åŠ¨æ•°æ®åº“ï¼ˆç«¯å£ 3307ï¼‰...
     start "MySQL-3307" /min "%MYSQLD%" --defaults-file="%MYINI%" --console
     powershell -NoProfile -Command "for($i=0;$i -lt 60;$i++){try{$c=New-Object Net.Sockets.TcpClient;$c.Connect('127.0.0.1',3307);$c.Close();exit 0}catch{Start-Sleep 1}};exit 1"
     if errorlevel 1 (
-        echo [´íÎó] Êý¾Ý¿âÆô¶¯Ê§°Ü£¬Çë¼ì²é D:\fufan-run\my.ini ÓëÊý¾ÝÄ¿Â¼¡£
+        echo [é”™è¯¯] æ•°æ®åº“å¯åŠ¨å¤±è´¥ï¼Œè¯·æ£€æŸ¥ D:\fufan-run\my.ini ä¸Žå®‰è£…ç›®å½•
         pause
         exit /b 1
     )
-    echo       Êý¾Ý¿âÒÑ¾ÍÐ÷
+    echo       æ•°æ®åº“å·²å°±ç»ª
 ) else (
-    echo [1/3] Êý¾Ý¿âÒÑÔÚÔËÐÐ
+    echo [1/3] æ•°æ®åº“å·²åœ¨è¿è¡Œ
 )
-
 powershell -NoProfile -Command "try{$c=New-Object Net.Sockets.TcpClient;$c.Connect('127.0.0.1',8000);$c.Close();exit 0}catch{exit 1}"
 if not errorlevel 1 (
-    echo [2/3] ·þÎñÒÑ¾­ÔÚÔËÐÐ£¬Ö±½Ó´ò¿ªÒ³Ãæ
+    echo [2/3] æœåŠ¡å·²åœ¨è¿è¡Œï¼Œç›´æŽ¥æ‰“å¼€é¡µé¢
     start http://127.0.0.1:8000/
     echo.
-    echo ÈçÐèÖØÆô£¬ÇëÏÈÔËÐÐ Ò»¼üÍ£Ö¹.bat
+    echo å¦‚éœ€åœæ­¢æœåŠ¡ï¼Œè¯·è¿è¡Œ ä¸€é”®åœæ­¢.bat
     timeout /t 5 >nul
     exit /b 0
 )
-
-echo [2/3] Æô¶¯ºó¶Ë·þÎñ£¨Ô¼ 1~2 ·ÖÖÓ£¬ÇëÎð¹Ø±Õ±¾´°¿Ú£©...
+echo [2/3] æ­£åœ¨å¯åŠ¨æœåŠ¡ï¼ˆçº¦ 1~2 åˆ†é’Ÿï¼Œè¯·å‹¿å…³é—­æœ¬çª—å£ï¼‰...
 if /i not "%~1"=="nobrowser" (
     start "OpenBrowser" /min cmd /c "timeout /t 80 /nobreak >nul & start http://127.0.0.1:8000/"
 )
-echo [3/3] ÕýÔÚ¼ÓÔØ£¬ÈÕÖ¾ÈçÏÂ£º
+echo [3/3] æ­£åœ¨åŠ è½½ï¼Œæ—¥å¿—å¦‚ä¸‹ï¼š
 echo ------------------------------------------
-echo   ä¯ÀÀÆ÷Ô¼ 80 Ãëºó×Ô¶¯´ò¿ª
-echo   Ä£ÐÍÏÂÀ­¿ò³öÏÖ deepseek-api ²ÅËãÍêÈ«¾ÍÐ÷
+echo   é¦–æ¬¡åŠ è½½çº¦ 80 ç§’å·¦å³
+echo   æ¨¡åž‹åŠ è½½å®ŒæˆåŽ deepseek-api å³å¯æ­£å¸¸è°ƒç”¨
 echo ------------------------------------------
 echo.
-
-chcp 65001 >nul
 "%PYEXE%" startup.py
-chcp 936 >nul
-
 echo.
-echo ·þÎñÒÑÍË³ö¡£°´ÈÎÒâ¼ü¹Ø±Õ´°¿Ú¡£
+echo æœåŠ¡å·²é€€å‡ºï¼ŒæŒ‰ä»»æ„é”®å…³é—­çª—å£ã€‚
 pause >nul
