@@ -145,7 +145,7 @@ if __name__ == '__main__':
     # 利用大模型做推荐系统数据的特征工程
     from zhipuai import ZhipuAI
     # 这里的API Key需要替换成自己的，当然，也可以采用其他在线模型或者本地部署的开源模型
-    client = ZhipuAI(api_key='REMOVED_OLD_ZHIPU_KEY')
+    client = ZhipuAI(api_key=os.getenv('ZHIPU_API_KEY', ''))
 
     # 加载 CSV 文件
     df = pd.read_csv("/home/00_rag/fufan-chat-api/scripts/course_data/course_metadata.csv")

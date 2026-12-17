@@ -59,7 +59,7 @@ ONLINE_LLM_MODEL = {
 
     # 智谱清言的在线API服务
     "zhipu-api": {
-        "api_key": "REMOVED_OLD_ZHIPU_KEY",
+        "api_key": os.getenv("ZHIPU_API_KEY", ""),            # 智谱 API Key，从环境变量读取
         "version": "glm-4",
         "provider": "ChatGLMWorker",
     },
@@ -112,4 +112,4 @@ SEARCH_RERANK_TOP_K = 3
 HISTORY_LEN = 5
 
 URL = "https://google.serper.dev/search"
-SERPER_API_KEY = "REMOVED_OLD_SERPER_KEY"  # 这里替换为自己实际的Serper API Key
+SERPER_API_KEY = os.getenv("SERPER_API_KEY", "")  # Serper 搜索 API Key，从环境变量读取
