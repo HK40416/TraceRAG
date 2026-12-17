@@ -50,6 +50,8 @@ TraceRAG_8.0/
 
 ## 快速开始
 
+> **本地部署提示**：仓库里的 `DEEPSEEK_API_KEY` 是已失效的旧 Key，本地部署前请先替换成你自己的 DeepSeek API Key（改 `一键启动.bat` / `启动服务.bat` 里的那一行，或在 `.env` 里填 `DEEPSEEK_API_KEY`），否则无法调用大模型。
+
 ```bash
 # 1. 准备环境变量
 cp deploy/env.example .env
